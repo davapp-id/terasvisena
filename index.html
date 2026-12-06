@@ -137,6 +137,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg{margin:14px 0 8px;font-weight:600;font-size:14px;color:var(--soft);text-align:center}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:16px;min-height:52px;border-radius:999px}
 .wa[aria-disabled=true]{opacity:.45}
+.pop{align-items:center;padding:16px}
+.pbox{background:var(--bg);border:3px solid var(--ink);outline:1.5px solid var(--ink);outline-offset:-9px;border-radius:10px;max-width:420px;width:100%;padding:24px 20px;text-align:center}
+.pbox h2{margin:6px 0 6px;font-size:24px;font-weight:900}
+.pbox p{margin:0 0 16px;font-size:15px}
+.pic2{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.pic2 img{width:40px;height:40px}
+.pbtn{display:grid;gap:10px}
+.bb.dark{background:var(--ink);color:var(--bg)}
 .grid.off .d{filter:grayscale(1);opacity:.45}
 .grid.off .d .pic{cursor:not-allowed}
 </style>
@@ -146,6 +154,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="row" id="rowCart" hidden><div class="tx"><span id="cartTx">Keranjang</span><span class="thumbs" id="thumbs"></span></div><button type="button" class="bb" id="next">Lanjut pesan</button></div>
 </div>
 
+<div class="sheet pop" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="popT">
+ <div class="pbox">
+  <div class="pic2" id="popPics"></div>
+  <h2 id="popT">Kotak masuk keranjang</h2>
+  <p>Jika mau tambah kotak lagi, silakan pilih kotak lagi. Atau lanjut untuk buat pesanan.</p>
+  <div class="pbtn"><button type="button" class="x" id="popMore">Pilih kotak lagi</button><button type="button" class="bb dark" id="popNext">Lanjut buat pesanan</button></div>
+ </div>
+</div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
  <div class="panel">
   <div class="ph"><h2 id="sheetT">Keranjang</h2><button type="button" class="x" id="close">Tutup</button></div>
@@ -245,9 +261,15 @@ $('add').addEventListener('click',()=>{
   const key=size+JSON.stringify(items);
   const same=cart.find(c=>c.size+JSON.stringify(c.items)===key);
   if(same) same.qty++; else cart.push({size,items,qty:1});
+  $('popPics').innerHTML=imgs(items).join('');
   D.forEach(d=>cnt[d.id]=0); size=0;
   render();
+  $('pop').hidden=false; document.body.style.overflow='hidden'; $('popNext').focus();
 });
+const closePop=()=>{$('pop').hidden=true;document.body.style.overflow='';};
+$('popMore').addEventListener('click',()=>{closePop();window.scrollTo({top:0,behavior:'smooth'});});
+$('popNext').addEventListener('click',()=>{closePop();openSheet();});
+$('pop').addEventListener('click',e=>{if(e.target===$('pop')) closePop();});
 $('next').addEventListener('click',openSheet);
 $('close').addEventListener('click',closeSheet);
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')) closeSheet();});
@@ -267,7 +289,7 @@ $('ambil').addEventListener('click',e=>{
 });
 ['nama','catatan','alamat'].forEach(id=>$(id).addEventListener('input',renderSheet));
 $('f').addEventListener('submit',e=>e.preventDefault());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden) closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return; if(!$('pop').hidden) closePop(); else if(!$('sheet').hidden) closeSheet();});
 $('wa').addEventListener('click',e=>{if($('wa').getAttribute('aria-disabled')==='true'){e.preventDefault();if(!$('nama').value.trim())$('nama').focus();}});
 render();
 }
