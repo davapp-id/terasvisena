@@ -68,8 +68,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="sec">
   <h2><span>1</span>Pilih isi kotak</h2>
   <div class="box" id="box">
-    <button type="button" data-n="3" aria-pressed="false"><b>Isi 3</b><small>3 donat</small></button>
-    <button type="button" data-n="6" aria-pressed="false"><b>Isi 6</b><small>6 donat</small></button>
+    <button type="button" data-n="3" aria-pressed="false"><b>Isi 3</b><small>3 donat · Rp10.000</small></button>
+    <button type="button" data-n="6" aria-pressed="false"><b>Isi 6</b><small>6 donat · Rp20.000</small></button>
   </div>
 </section>
 
@@ -128,6 +128,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ci{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:12px}
 .ci .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ci h3{margin:0;font-family:'Playfair Display',serif;font-size:19px;flex:1 1 auto}
+.pr{display:block;font:700 15px Montserrat,sans-serif;color:var(--soft);margin-top:2px}
+.tot{margin:12px 0 0;padding:12px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;text-align:center}
 .ci .pics{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 4px}
 .ci .pics img{width:36px;height:36px}
 .ci ul{margin:0;padding-left:18px;font-size:15px}
@@ -176,6 +178,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <div class="panel">
   <div class="ph"><h2 id="sheetT">Keranjang</h2><button type="button" class="x" id="close">Tutup</button></div>
   <div class="cart" id="cart"></div>
+  <p class="tot" id="tot"></p>
   <button type="button" class="more" id="more">+ Tambah kotak lagi</button>
   <div class="sub">Data pemesan</div>
   <form class="form" id="f">
@@ -204,6 +207,9 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const total=()=>Object.values(cnt).reduce((a,b)=>a+b,0);
 const boxCount=()=>cart.reduce((a,c)=>a+c.qty,0);
+const PRICE={3:10000,6:20000};
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+const grand=()=>cart.reduce((a,c)=>a+PRICE[c.size]*c.qty,0);
 const imgs=items=>Object.entries(items).flatMap(([id,n])=>Array(n).fill(`<img src="${byId[id].img}" alt="">`));
 
 $('grid').innerHTML=D.map(d=>`<div class="d" id="c-${d.id}"><button type="button" class="pic" data-id="${d.id}" data-a="1" aria-label="Tambah ${esc(d.name)}"><img src="${d.img}" alt=""></button><div class="nm">${esc(d.name)}</div><div class="st"><button type="button" data-id="${d.id}" data-a="-1" aria-label="Kurangi ${esc(d.name)}">−</button><output id="o-${d.id}">0</output><button type="button" data-id="${d.id}" data-a="1" aria-label="Tambah ${esc(d.name)}">+</button></div></div>`).join('');
@@ -212,20 +218,21 @@ function build(){
   const nama=$('nama').value.trim(), cat=$('catatan').value.trim(), al=$('alamat').value.trim();
   let t=`Halo Teras Visena, saya mau pesan Donat Susu 🍩\n`;
   cart.forEach((c,i)=>{
-    t+=`\n*Kotak ${i+1}: isi ${c.size}${c.qty>1?` × ${c.qty} kotak`:''}*\n`;
+    t+=`\n*Kotak ${i+1}: isi ${c.size}${c.qty>1?` × ${c.qty} kotak`:''}* (${c.qty>1?`${c.qty} × ${rp(PRICE[c.size])} = `:''}${rp(PRICE[c.size]*c.qty)})\n`;
     t+=Object.entries(c.items).map(([id,n])=>`- ${byId[id].name} x${n}`).join('\n')+'\n';
   });
-  t+=`\nTotal: ${boxCount()} kotak\nNama: ${nama}\nCara ambil: ${ambil}`;
+  t+=`\nTotal: ${boxCount()} kotak\n*Total harga: ${rp(grand())}*\n\nNama: ${nama}\nCara ambil: ${ambil}`;
   if(ambil==='Diantar') t+=`\nAlamat: ${al||'-'}`;
   if(cat) t+=`\nCatatan: ${cat}`;
   return t;
 }
 function renderSheet(){
-  $('cart').innerHTML=cart.length?cart.map((c,i)=>`<div class="ci"><div class="top"><h3>Kotak isi ${c.size}</h3><div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="Kurangi jumlah kotak">−</button><output>${c.qty}</output><button type="button" data-i="${i}" data-q="1" aria-label="Tambah jumlah kotak">+</button></div><button type="button" class="del" data-del="${i}">Hapus</button></div><div class="pics">${imgs(c.items).join('')}</div><ul>${Object.entries(c.items).map(([id,n])=>`<li>${esc(byId[id].name)} x${n}</li>`).join('')}</ul></div>`).join(''):'<p style="margin:0;text-align:center">Keranjang kosong.</p>';
+  $('cart').innerHTML=cart.length?cart.map((c,i)=>`<div class="ci"><div class="top"><h3>Kotak isi ${c.size}<small class="pr">${rp(PRICE[c.size]*c.qty)}</small></h3><div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="Kurangi jumlah kotak">−</button><output>${c.qty}</output><button type="button" data-i="${i}" data-q="1" aria-label="Tambah jumlah kotak">+</button></div><button type="button" class="del" data-del="${i}">Hapus</button></div><div class="pics">${imgs(c.items).join('')}</div><ul>${Object.entries(c.items).map(([id,n])=>`<li>${esc(byId[id].name)} x${n}</li>`).join('')}</ul></div>`).join(''):'<p style="margin:0;text-align:center">Keranjang kosong.</p>';
   const nama=$('nama').value.trim(); let ok=false, m='';
   if(!cart.length) m='Keranjang kosong. Tambah kotak dulu.';
   else if(!nama) m='Isi nama kamu dulu.';
-  else {ok=true; m=`Total ${boxCount()} kotak. Tekan tombol di bawah untuk mengirim.`;}
+  else {ok=true; m='Tekan tombol di bawah untuk mengirim pesanan.';}
+  $('tot').textContent=cart.length?`Total ${boxCount()} kotak · ${rp(grand())}`:'';
   $('msg').textContent=m;
   $('wa').setAttribute('aria-disabled',String(!ok));
   $('wa').href=ok?`https://wa.me/${WA}?text=${encodeURIComponent(build())}`:'#';
@@ -248,7 +255,7 @@ function render(){
   $('rowFill').hidden=!filling&&cart.length>0;
   // bar: cart row
   $('rowCart').hidden=!cart.length;
-  $('cartTx').textContent=`Keranjang · ${boxCount()} kotak`;
+  $('cartTx').textContent=`${boxCount()} kotak · ${rp(grand())}`;
   $('thumbs').innerHTML=cart.flatMap(c=>imgs(c.items)).slice(0,10).join('');
   document.querySelector('.wrap').style.paddingBottom=(filling&&cart.length?150:90)+'px';
   if(!$('sheet').hidden) renderSheet();
