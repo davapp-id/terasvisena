@@ -92,7 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <div class="count" id="count">Pilih isi kotak dulu</div>
 </div>
-<p class="hint" id="hint">Ketuk gambar donat atau tombol + untuk menambah. Boleh pilih rasa yang sama lebih dari satu.</p>
+<p class="hint" id="hint">Pilih isi kotak dulu, lalu ketuk gambar donat atau tombol + untuk menambah. Boleh pilih rasa yang sama lebih dari satu.</p>
 <div class="grid" id="grid"></div>
 
 <style>
@@ -115,11 +115,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <div class="addw"><button type="button" class="add" id="add" disabled>Masukkan ke keranjang</button></div>
 
-<section class="sec">
-  <h2><span>3</span>Keranjang</h2>
-  <div class="cart" id="cart"></div>
-  <p class="sum" id="sum"></p>
-</section>
 
 <style>
 .form{display:grid;gap:12px}
@@ -131,7 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <section class="sec">
-  <h2><span>4</span>Data pemesan</h2>
+  <h2><span>3</span>Data pemesan</h2>
   <form class="form" id="f">
     <label>Nama<input id="nama" autocomplete="name" placeholder="Nama kamu"></label>
     <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Cara ambil</div>
@@ -148,9 +143,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wa{display:inline-flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;min-height:48px}
 .wa[aria-disabled=true]{opacity:.45}
 .foot{text-align:center;font-size:14px;padding:18px 16px 0}
+.drawer{max-width:840px;margin:0 auto 10px;background:var(--bg);color:var(--ink);border-radius:8px;overflow:hidden}
+.dh{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:0;background:var(--bg);font-weight:700;font-size:15px;text-align:left}
+.dthumbs{display:flex;gap:2px;flex:1;overflow:hidden}
+.dthumbs img{width:26px;height:26px;flex:none}
+.chev{transition:transform .2s}
+.dh[aria-expanded=true] .chev{transform:rotate(180deg)}
+.dbody{max-height:46vh;overflow-y:auto;padding:0 10px 10px;border-top:1.5px solid var(--line)}
+.dbody .cart{padding-top:10px}
+.grid.off .d{filter:grayscale(1);opacity:.45}
+.grid.off .d .pic{cursor:not-allowed}
+
 </style>
 <p class="foot">Pertanyaan? WhatsApp 0823 1220 7464 · Bisa bayar QRIS</p>
-<div class="bar"><div class="in">
+<div class="bar"><div class="drawer" id="drawer" hidden>
+  <button type="button" class="dh" id="dh" aria-expanded="false"><span id="dsum">Keranjang</span><span class="dthumbs" id="dthumbs"></span><span class="chev" aria-hidden="true">▲</span></button>
+  <div class="dbody" id="dbody" hidden><div class="cart" id="cart"></div></div>
+</div><div class="in">
   <div class="msg" id="msg">Pilih isi kotak, lalu pilih donatnya.</div>
   <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.8 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>
@@ -185,13 +194,16 @@ function build(){
   return t;
 }
 function renderCart(){
-  if(!cart.length){$('cart').innerHTML='<p class="empty">Keranjang masih kosong. Isi kotak di atas, lalu tekan “Masukkan ke keranjang”.</p>';$('sum').textContent='';return;}
+  $('drawer').hidden=!cart.length;
+  document.querySelector('.wrap').style.paddingBottom=cart.length?'190px':'120px';
+  if(!cart.length){$('cart').innerHTML='';$('dbody').hidden=true;$('dh').setAttribute('aria-expanded','false');return;}
+  $('dsum').textContent=`Keranjang · ${boxCount()} kotak`;
+  $('dthumbs').innerHTML=cart.flatMap(c=>Object.entries(c.items).flatMap(([id,n])=>Array(n).fill(`<img src="${byId[id].img}" alt="">`))).slice(0,14).join('');
   $('cart').innerHTML=cart.map((c,i)=>{
     const pics=Object.entries(c.items).flatMap(([id,n])=>Array(n).fill(`<img src="${byId[id].img}" alt="">`)).join('');
     const list=Object.entries(c.items).map(([id,n])=>`<li>${esc(byId[id].name)} x${n}</li>`).join('');
     return `<div class="ci"><div class="top"><h3>Kotak isi ${c.size}</h3><div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="Kurangi jumlah kotak">−</button><output>${c.qty}</output><button type="button" data-i="${i}" data-q="1" aria-label="Tambah jumlah kotak">+</button></div><button type="button" class="del" data-del="${i}">Hapus</button></div><div class="pics">${pics}</div><ul>${list}</ul></div>`;
   }).join('');
-  $('sum').textContent=`Total: ${boxCount()} kotak`;
 }
 function render(){
   const t=total();
@@ -202,6 +214,7 @@ function render(){
   $('slots').innerHTML=s;
   $('count').textContent=size?`Terpilih ${t} dari ${size}`:'Pilih isi kotak dulu';
   D.forEach(d=>{$('o-'+d.id).textContent=cnt[d.id];$('c-'+d.id).classList.toggle('on',cnt[d.id]>0)});
+  $('grid').classList.toggle('off',!size);
   document.querySelectorAll('#grid button[data-id]').forEach(b=>{b.disabled=b.dataset.a==='1'?(!size||t>=size):cnt[b.dataset.id]===0});
   $('add').disabled=!(size&&t===size);
   $('add').textContent=size&&t===size?`Masukkan kotak isi ${size} ke keranjang`:'Masukkan ke keranjang';
@@ -240,7 +253,7 @@ $('add').addEventListener('click',()=>{
   if(same) same.qty++; else cart.push({size,items,qty:1});
   D.forEach(d=>cnt[d.id]=0); size=0;
   renderCart(); render();
-  $('cart').scrollIntoView({behavior:'smooth',block:'start'});
+  window.scrollTo({top:0,behavior:'smooth'});
 });
 $('cart').addEventListener('click',e=>{
   const q=e.target.closest('button[data-q]'), d=e.target.closest('button[data-del]');
@@ -256,6 +269,7 @@ $('ambil').addEventListener('click',e=>{
   $('almWrap').hidden=ambil!=='Diantar'; render();
 });
 ['nama','catatan','alamat'].forEach(id=>$(id).addEventListener('input',render));
+$('dh').addEventListener('click',()=>{const o=$('dh').getAttribute('aria-expanded')!=='true';$('dh').setAttribute('aria-expanded',String(o));$('dbody').hidden=!o;});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('wa').addEventListener('click',e=>{if($('wa').getAttribute('aria-disabled')==='true'){e.preventDefault();$('msg').animate?.([{opacity:.3},{opacity:1}],{duration:400});}});
 renderCart(); render();
