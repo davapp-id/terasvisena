@@ -113,6 +113,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .row{max-width:840px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .row+.row{margin-top:8px;padding-top:8px;border-top:1px solid rgba(234,219,192,.3)}
+.cartbtn{width:100%;background:none;border:0;border-top:1px solid rgba(234,219,192,.3);color:var(--bg);text-align:left;min-height:48px}
+#rowFill[hidden]+.cartbtn{border-top:0;margin-top:0;padding-top:0}
+.see{flex:none;font-weight:700;font-size:14px;text-decoration:underline}
 .row .tx{flex:1 1 auto;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
 .thumbs{display:flex;gap:2px;overflow:hidden}
 .thumbs img{width:24px;height:24px;flex:none}
@@ -129,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ci .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ci h3{margin:0;font-family:'Playfair Display',serif;font-size:19px;flex:1 1 auto}
 .pr{display:block;font:700 15px Montserrat,sans-serif;color:var(--soft);margin-top:2px}
-.tot{margin:12px 0 0;padding:12px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;text-align:center}
+.tot{margin:12px 0 0;padding:10px 12px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);font-weight:700;font-size:18px;text-align:center}
 .ci .pics{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 4px}
 .ci .pics img{width:36px;height:36px}
 .ci ul{margin:0;padding-left:18px;font-size:15px}
@@ -137,6 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .qty button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:20px;font-weight:700;line-height:1}
 .qty output{min-width:22px;text-align:center;font-weight:700}
 .del{border:0;background:none;text-decoration:underline;font-weight:600;font-size:14px;min-height:40px;padding:0 4px}
+.go{width:100%;margin-top:10px;min-height:52px;font-size:16px}
 .more{width:100%;min-height:48px;margin-top:10px;border:2px dashed var(--line);border-radius:6px;background:none;font-weight:700}
 .sub{font-family:'Playfair Display',serif;font-size:20px;margin:18px 0 10px;padding-top:14px;border-top:1.5px solid var(--line)}
 .form{display:grid;gap:12px}
@@ -163,7 +167,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div class="bar" id="bar">
   <div class="row" id="rowFill"><div class="tx" id="fillTx">Pilih isi kotak dulu, lalu pilih donatnya.</div><button type="button" class="bb" id="add" hidden disabled>Masukkan ke keranjang</button></div>
-  <div class="row" id="rowCart" hidden><div class="tx"><span id="cartTx">Keranjang</span><span class="thumbs" id="thumbs"></span></div><button type="button" class="bb" id="next">Lanjut pesan</button></div>
+  <button type="button" class="row cartbtn" id="rowCart" hidden><span class="tx"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span id="cartTx">Keranjang</span><span class="thumbs" id="thumbs"></span></span><span class="see">Lihat keranjang ›</span></button>
 </div>
 
 <div class="sheet pop" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="popT">
@@ -171,7 +175,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="pic2" id="popPics"></div>
   <h2 id="popT">Kotak masuk keranjang</h2>
   <p>Jika mau tambah kotak lagi, silakan pilih kotak lagi. Atau lanjut untuk buat pesanan.</p>
-  <div class="pbtn"><button type="button" class="x" id="popMore">Pilih kotak lagi</button><button type="button" class="bb dark" id="popNext">Lanjut buat pesanan</button></div>
+  <div class="pbtn"><button type="button" class="x" id="popMore">Pilih kotak lagi</button><button type="button" class="bb dark" id="popNext">Lanjut pesan</button></div>
  </div>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
@@ -180,6 +184,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="cart" id="cart"></div>
   <p class="tot" id="tot"></p>
   <button type="button" class="more" id="more">+ Tambah kotak lagi</button>
+  <button type="button" class="bb dark go" id="go">Lanjut pesan</button>
+  <div id="step2" hidden>
   <div class="sub">Data pemesan</div>
   <form class="form" id="f">
     <label>Nama<input id="nama" autocomplete="name" placeholder="Nama kamu"></label>
@@ -192,6 +198,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.8 3 .6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>
     Kirim pesanan ke WhatsApp</a>
+  </div>
  </div>
 </div>
 </div>
@@ -233,6 +240,7 @@ function renderSheet(){
   else if(!nama) m='Isi nama kamu dulu.';
   else {ok=true; m='Tekan tombol di bawah untuk mengirim pesanan.';}
   $('tot').textContent=cart.length?`Total ${boxCount()} kotak · ${rp(grand())}`:'';
+  $('go').disabled=!cart.length;
   $('msg').textContent=m;
   $('wa').setAttribute('aria-disabled',String(!ok));
   $('wa').href=ok?`https://wa.me/${WA}?text=${encodeURIComponent(build())}`:'#';
@@ -260,7 +268,8 @@ function render(){
   document.querySelector('.wrap').style.paddingBottom=(filling&&cart.length?150:90)+'px';
   if(!$('sheet').hidden) renderSheet();
 }
-const openSheet=()=>{renderSheet();$('sheet').hidden=false;document.body.style.overflow='hidden';$('close').focus();};
+const setStep=f=>{$('step2').hidden=!f;$('go').hidden=f;};
+const openSheet=(form)=>{setStep(!!form);renderSheet();$('sheet').hidden=false;document.body.style.overflow='hidden';if(form)$('nama').focus();else $('close').focus();};
 const closeSheet=()=>{$('sheet').hidden=true;document.body.style.overflow='';};
 $('box').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -285,9 +294,10 @@ $('add').addEventListener('click',()=>{
 });
 const closePop=()=>{$('pop').hidden=true;document.body.style.overflow='';};
 $('popMore').addEventListener('click',()=>{closePop();window.scrollTo({top:0,behavior:'smooth'});});
-$('popNext').addEventListener('click',()=>{closePop();openSheet();});
+$('popNext').addEventListener('click',()=>{closePop();openSheet(true);});
 $('pop').addEventListener('click',e=>{if(e.target===$('pop')) closePop();});
-$('next').addEventListener('click',openSheet);
+$('rowCart').addEventListener('click',()=>openSheet(false));
+$('go').addEventListener('click',()=>{setStep(true);$('nama').focus();});
 $('close').addEventListener('click',closeSheet);
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')) closeSheet();});
 $('more').addEventListener('click',()=>{closeSheet();window.scrollTo({top:0,behavior:'smooth'});});
